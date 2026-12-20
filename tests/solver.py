@@ -5,8 +5,8 @@ from types import SimpleNamespace as Obj
 
 import torch
 
-from .diffusion import branched, rollout
-from .refine import guidance
+from pace_planner.diffusion import branched, rollout
+from pace_planner.pgno import guidance
 
 
 class SolverTests(unittest.TestCase):

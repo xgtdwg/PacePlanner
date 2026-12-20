@@ -7,10 +7,10 @@ import numpy as np
 import shapely
 import torch
 
-from .flowdrive import branched
-from .objective import value
-from .refine import candidates, edit_noise, guidance
-from .selection import rank
+from pace_planner.flowdrive import branched
+from pace_planner.objective import value
+from pace_planner.pgno import candidates, edit_noise, guidance
+from pace_planner.selection import rank
 
 
 class KernelTests(unittest.TestCase):

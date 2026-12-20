@@ -2,8 +2,8 @@
 
 import unittest
 
-from pace.data import DATA, Drive, index_rows, load, split
-from pace.tables import build, preservation, select
+from evaluation.metrics import DATA, Drive, index_rows, load, split
+from evaluation.tables import build, preservation, select
 from reproduce import check
 
 

@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .data import EXTRA, GUIDES, PLANNERS, STEPS, Run, require
+from .metrics import EXTRA, GUIDES, PLANNERS, STEPS, Run, require
 
 
 class Summary(NamedTuple):

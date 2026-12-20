@@ -1,12 +1,12 @@
 # Planner implementation
 
-The [table pipeline](../README.md) runs independently of this directory. These modules expose the per-replan computations for inspection and integration into a nuPlan simulation. They consolidate the original run-specific variants into parameterized functions. The original profiler, scheduling, cluster setup, private paths and model files are excluded. Reproducing wall-clock measurements from scratch requires comparable hardware and worker scheduling.
+The [table pipeline](../evaluation/) runs independently of this directory. These modules expose the per-replan computations for inspection and integration into a nuPlan simulation. They consolidate the original run-specific variants into parameterized functions. The original profiler, scheduling, cluster setup, private paths and model files are excluded. Reproducing wall-clock measurements from scratch requires comparable hardware and worker scheduling.
 
 ## Code map
 
 | File | Role |
 | --- | --- |
-| [refine.py](refine.py) | Generate the nominal trajectory, differentiate once, edit ego noise and decode only a changed draw. Also implements random edits and the shared guidance objective. |
+| [pgno.py](pgno.py) | Generate the nominal trajectory, differentiate once, edit ego noise and decode only a changed draw. Also implements random edits and the shared guidance objective. |
 | [objective.py](objective.py) | Route advance and route departure, actor filtering, soft TTC and braking reserve. The horizon is the smaller of two seconds and remaining simulation time. |
 | [selection.py](selection.py) | PDM evaluation of the pair, speed limits, safety gates, TTC priority and utility. The nominal candidate wins exact ties. |
 | [flowdrive.py](flowdrive.py) | Eight Euler steps, eager and CUDA graph paths, plus a shared-prefix fork for gradient guidance. |
@@ -20,13 +20,13 @@ The PGNO score is route advance minus mean squared route departure, five times t
 In an environment containing PyTorch, NumPy and Shapely 2, run the following from the repository root.
 
 ```sh
-python -m planners.test_kernels
+python -m tests.kernels
 ```
 
 The CPU tests cover noise normalization, reproducibility of the random control, duplicate decode avoidance, route and collision terms, candidate priority, FlowDrive forks and the Diffusion Planner ego mask. They use small synthetic inputs. With the upstream Diffusion Planner package importable, also run the real solver with a small synthetic denoiser at both intervention indices.
 
 ```sh
-python -m planners.test_solver
+python -m tests.solver
 ```
 
 ## Upstream inputs for new simulations
@@ -45,12 +45,12 @@ Use the upstream planners' own feature extraction and initialization. For FlowDr
 After calling the upstream planner's `initialize` for a scenario, attach a new callable once for that scenario. For example, the selected Diffusion Planner PGNO configuration is
 
 ```python
-from planners.nuplan_adapter import attach
+from pace_planner.nuplan_adapter import attach
 
 compute = attach(planner, scenario, family="dp", method="pgno", strength=0.25)
 trajectory = compute(current_input)
 ```
 
-Supply a fresh planner input from the simulator on each replan. Run one scenario at a time per worker. Use `fd` or `dp` for family. Use `vanilla` with strength 0, `pgno` or `random` with an RMS step, or `guidance` with a strength and zero-based index. The full settings are in [runs.csv](../data/runs.csv). For the matched comparison, choose the settings on the 100 tuning cases before reporting the other 235. For new results, record each official scalar score, total planner time and actual call count per drive.
+Supply a fresh planner input from the simulator on each replan. Run one scenario at a time per worker. Use `fd` or `dp` for family. Use `vanilla` with strength 0, `pgno` or `random` with an RMS step, or `guidance` with a strength and zero-based index. The full settings are in [runs.csv](../evaluation/data/runs.csv). For the matched comparison, choose the settings on the 100 tuning cases before reporting the other 235. For new results, record each official scalar score, total planner time and actual call count per drive.
 
 The exported adapters are reference integrations. The solver and kernel tests do not run the full upstream simulator or verify GPU timing. The measured tables use the archived experiments.

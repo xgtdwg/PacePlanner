@@ -8,7 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import NamedTuple
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 PLANNERS = {"fd": "FlowDrive", "dp": "Diffusion Planner"}
 STEPS = (0.025, 0.05, 0.10, 0.15, 0.20, 0.25)

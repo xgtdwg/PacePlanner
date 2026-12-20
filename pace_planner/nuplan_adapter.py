@@ -14,7 +14,7 @@ from tuplan_garage.planning.simulation.planner.pdm_planner.utils.pdm_enums impor
     StateIndex,
 )
 
-from .refine import Refinement
+from .pgno import Refinement
 
 
 class DiffusionScorer(TrajectoryScorer):

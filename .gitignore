@@ -2,6 +2,10 @@ __pycache__/
 *.py[cod]
 .venv/
 build/
+*.egg-info/
+dist/
+independent/
+.ruff_cache/
 *.pth
 *.ckpt
 *.db

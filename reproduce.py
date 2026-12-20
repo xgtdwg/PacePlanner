@@ -6,8 +6,8 @@ import json
 import re
 from pathlib import Path
 
-from pace.data import ROOT, load, require
-from pace.tables import build
+from evaluation.metrics import ROOT, load, require
+from evaluation.tables import build
 
 TITLES = {
     "I": "PGNO versus vanilla on Val14 and the full interPlan sweep",
@@ -70,7 +70,7 @@ def write_tables(folder, tables):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--out", type=Path, default=ROOT / "build", help="Output folder")
+    cli.add_argument("--out", type=Path, default=ROOT.parent / "build", help="Output folder")
     cli.add_argument(
         "--no-check", action="store_true", help="Skip comparison with manuscript values"
     )

@@ -1,4 +1,16 @@
-# Data and analysis protocol
+# Closed-loop evaluation
+
+[All seven tables](RESULTS.md) · [Run configurations](data/runs.csv) · [interPlan split](data/interplan.csv) · [Val14 cases](data/val14.csv)
+
+Run `python reproduce.py` from the repository root to regenerate the tables from 23,131 drive records. The data pipeline uses NumPy and runs offline. The [planner implementation](../pace_planner/) has separate dependencies.
+
+| Tables | Scope |
+| --- | --- |
+| I and V | Vanilla comparison and full 335-scenario step-size sweep, with Val14 also reported in Table I |
+| II and III | Matched and later-step guidance on 235 evaluation scenarios |
+| IV | Score preservation on drives gaining at least one point and on all paired drives |
+| VI | Setting selection on 100 tuning scenarios |
+| VII | Random edits and paired log bootstrap on Val14 |
 
 ## Trace one result
 
@@ -38,11 +50,11 @@ Table VI's CSV uses one row per setting, including a selection flag. The check r
 
 ## Scoring and timing
 
-The [loader](pace/data.py) recomputes each drive's score by multiplying its metric gates by a weighted mean. Val14 uses progress and TTC with weight 5 each, speed compliance with weight 4 and comfort with weight 2. The gates are no at-fault collisions (NC), drivable area compliance, making progress and driving direction compliance.
+The [loader](metrics.py) recomputes each drive's score by multiplying its metric gates by a weighted mean. Val14 uses progress and TTC with weight 5 each, speed compliance with weight 4 and comfort with weight 2. The gates are no at-fault collisions (NC), drivable area compliance, making progress and driving direction compliance.
 
 interPlan adds lane changes to goal with weight 4. Construction and parked or crashed vehicle scenarios replace the direction gate with their scenario-specific gate and include direction in the mean with weight 1. Jaywalking adds a pedestrian gate and retains the direction gate. Every reconstructed aggregate must agree with its recorded value to within 1e-12.
 
-[Table calculations](pace/tables.py) use equal drive weights for mean scores. Table II divides total planner seconds by total replan calls and multiplies by 1,000. It uses actual calls because some drives end early. Time changes are 100 times the ratio of unrounded times minus 100. All timing measurements reflect 32 workers sharing a single RTX 4090. They are workload dependent.
+[Table calculations](tables.py) use equal drive weights for mean scores. Table II divides total planner seconds by total replan calls and multiplies by 1,000. It uses actual calls because some drives end early. Time changes are 100 times the ratio of unrounded times minus 100. All timing measurements reflect 32 workers sharing a single RTX 4090. They are workload dependent.
 
 ## Preservation and uncertainty
 
